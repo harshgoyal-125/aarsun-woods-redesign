@@ -18,6 +18,7 @@ export default function Quote() {
   const [form, setForm] = useState({
     productSlug: params.get('product') || '',
     productLink: '',
+    piece: '',
     size: '',
     wood: '',
     finish: '',
@@ -49,6 +50,7 @@ export default function Quote() {
         productSlug: form.productSlug,
         productName: chosen ? chosen.name : '',
         productLink: form.productLink,
+        piece: form.piece,
         size: form.size,
         wood: form.wood,
         finish: form.finish,
@@ -115,6 +117,9 @@ export default function Quote() {
                   </option>
                 ))}
               </select>
+            </Field>
+            <Field label="Piece you need" id="piece" hint="If it is not in the list, describe it here, e.g. 'teak mandir, 5ft wide'.">
+              <input id="piece" type="text" value={form.piece} onChange={set('piece')} placeholder="Teak mandir, 5ft wide" />
             </Field>
             <Field label="Product link" id="productLink" hint="Optional: a link to a product page or a reference photo.">
               <input id="productLink" type="url" value={form.productLink} onChange={set('productLink')} placeholder="https://" />

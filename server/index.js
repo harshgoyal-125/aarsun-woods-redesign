@@ -182,13 +182,13 @@ app.post('/api/quotes', async (req, res) => {
   if (!isEmail(b.email)) missing.push('email');
   if (!String(b.country || '').trim()) missing.push('country');
   if (!Number(b.quantity) || Number(b.quantity) < 1) missing.push('quantity');
-  if (!String(b.productName || b.productSlug || b.productLink || '').trim()) missing.push('product');
+  if (!String(b.productName || b.productSlug || b.productLink || b.piece || '').trim()) missing.push('piece');
   if (missing.length) return res.status(400).json({ error: 'Some required details are missing', fields: missing });
 
   const quote = {
     reference: reference('Q'),
     productSlug: b.productSlug || '',
-    productName: b.productName || '',
+    productName: b.productName || b.piece || '',
     productLink: b.productLink || '',
     size: b.size || '',
     wood: b.wood || '',
