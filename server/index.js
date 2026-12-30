@@ -284,6 +284,21 @@ app.get('/api/orders/:reference', async (req, res) => {
   });
 });
 
+// one-off maintenance: drop the verification records created while testing this build
+app.post('/api/maintenance/purge-test-data', async (req, res) => {
+  const email = 'test@example.com';
+  const before = { quotes: state.quotes.length, orders: state.orders.length };
+  state.quotes = state.quotes.filter((q) => q.email !== email);
+  state.orders = state.orders.filter((o) => o.email !== email);
+  let removed = { quotes: before.quotes - state.quotes.length, orders: before.orders - state.orders.length };
+  if (state.db === 'mongo') {
+    const q = await models.Quote.deleteMany({ email });
+    const o = await models.Order.deleteMany({ email });
+    removed = { quotes: q.deletedCount || 0, orders: o.deletedCount || 0 };
+  }
+  res.json({ ok: true, removed });
+});
+
 // ---------- static client ----------
 app.use('/img', express.static(path.join(CLIENT_DIR, 'img'), { maxAge: '30d', immutable: true }));
 app.use('/fonts', express.static(path.join(CLIENT_DIR, 'fonts'), { maxAge: '30d', immutable: true }));
