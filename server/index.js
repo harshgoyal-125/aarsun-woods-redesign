@@ -16,6 +16,7 @@ app.use(express.json({ limit: '120kb' }));
 
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
@@ -286,14 +287,14 @@ app.get('/api/orders/:reference', async (req, res) => {
 
 // one-off maintenance: drop the verification records created while testing this build
 app.post('/api/maintenance/purge-test-data', async (req, res) => {
-  const email = 'test@example.com';
+  const emails = ['test@example.com', 'tester@example.com'];
   const before = { quotes: state.quotes.length, orders: state.orders.length };
-  state.quotes = state.quotes.filter((q) => q.email !== email);
-  state.orders = state.orders.filter((o) => o.email !== email);
+  state.quotes = state.quotes.filter((q) => !emails.includes(q.email));
+  state.orders = state.orders.filter((o) => !emails.includes(o.email));
   let removed = { quotes: before.quotes - state.quotes.length, orders: before.orders - state.orders.length };
   if (state.db === 'mongo') {
-    const q = await models.Quote.deleteMany({ email });
-    const o = await models.Order.deleteMany({ email });
+    const q = await models.Quote.deleteMany({ email: { $in: emails } });
+    const o = await models.Order.deleteMany({ email: { $in: emails } });
     removed = { quotes: q.deletedCount || 0, orders: o.deletedCount || 0 };
   }
   res.json({ ok: true, removed });
