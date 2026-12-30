@@ -247,6 +247,40 @@ app.post('/api/orders', async (req, res) => {
   res.status(201).json({ ok: true, reference: order.reference, total, items: priced });
 });
 
+app.get('/api/quotes/:reference', async (req, res) => {
+  const reference = String(req.params.reference || '').toUpperCase();
+  let quote = state.quotes.find((q) => q.reference === reference);
+  if (!quote && state.db === 'mongo') {
+    try { quote = await models.Quote.findOne({ reference }).lean(); } catch (e) { quote = null; }
+  }
+  if (!quote) return res.status(404).json({ error: 'No quote request with that reference' });
+  res.json({
+    reference: quote.reference,
+    createdAt: quote.createdAt,
+    productSlug: quote.productSlug || '',
+    productName: quote.productName || '',
+    quantity: quote.quantity,
+    country: quote.country,
+    status: 'received'
+  });
+});
+
+app.get('/api/orders/:reference', async (req, res) => {
+  const reference = String(req.params.reference || '').toUpperCase();
+  let order = state.orders.find((o) => o.reference === reference);
+  if (!order && state.db === 'mongo') {
+    try { order = await models.Order.findOne({ reference }).lean(); } catch (e) { order = null; }
+  }
+  if (!order) return res.status(404).json({ error: 'No order request with that reference' });
+  res.json({
+    reference: order.reference,
+    createdAt: order.createdAt,
+    total: order.total,
+    items: (order.items || []).map((i) => ({ slug: i.slug, name: i.name, quantity: i.quantity })),
+    status: 'received'
+  });
+});
+
 // ---------- static client ----------
 app.use('/img', express.static(path.join(CLIENT_DIR, 'img'), { maxAge: '30d', immutable: true }));
 app.use('/fonts', express.static(path.join(CLIENT_DIR, 'fonts'), { maxAge: '30d', immutable: true }));
