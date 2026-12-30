@@ -43,11 +43,14 @@ async function connectDb() {
     await mongoose.connect(uri, { serverSelectionTimeoutMS: 9000 });
     state.db = 'mongo';
     console.log('[db] connected to MongoDB');
-    const count = await models.Product.estimatedDocumentCount();
-    if (count === 0) {
-      await models.Product.insertMany(catalogue.products);
-      console.log('[db] seeded %d products', catalogue.products.length);
-    }
+    // keep the database in step with the bundled catalogue: upsert every product, drop the rest
+    const ops = catalogue.products.map((p) => ({
+      updateOne: { filter: { slug: p.slug }, update: { $set: p }, upsert: true }
+    }));
+    await models.Product.bulkWrite(ops);
+    const slugs = catalogue.products.map((p) => p.slug);
+    const stale = await models.Product.deleteMany({ slug: { $nin: slugs } });
+    console.log('[db] catalogue synced: %d products, %d stale removed', catalogue.products.length, stale.deletedCount || 0);
     const docs = await models.Product.find({}).lean();
     if (docs.length) state.products = docs.map(({ _id, __v, ...rest }) => rest);
     console.log('[db] loaded %d products', state.products.length);
