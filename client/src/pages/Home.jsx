@@ -32,7 +32,7 @@ export default function Home() {
             <Link to="/shop" className="btn btn-primary">
               Shop all products
             </Link>
-            <Link to="/quote" className="btn btn-outline">
+            <Link to="/quote" className="link-quiet">
               Get a quote
             </Link>
           </div>

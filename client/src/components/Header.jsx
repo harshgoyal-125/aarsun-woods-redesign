@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { CATEGORIES } from '../lib/nav.js';
 import { useCart } from '../context/CartContext.jsx';
@@ -6,8 +6,16 @@ import { IconSearch } from './Icons.jsx';
 
 export default function Header() {
   const [q, setQ] = useState('');
+  const [stuck, setStuck] = useState(false);
   const navigate = useNavigate();
   const { count } = useCart();
+
+  useEffect(() => {
+    const onScroll = () => setStuck(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const submit = (e) => {
     e.preventDefault();
@@ -17,7 +25,7 @@ export default function Header() {
   };
 
   return (
-    <header className="site-header">
+    <header className={stuck ? 'site-header is-stuck' : 'site-header'}>
       <div className="strip">
         <p>Hand-carved in Saharanpur, India · Shipping to 57+ countries</p>
       </div>
