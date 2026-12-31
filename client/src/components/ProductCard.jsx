@@ -4,12 +4,12 @@ import Price from './Price.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { categoryLabel } from '../lib/format.js';
 
-export default function ProductCard({ product, onAdded }) {
+export default function ProductCard({ product, onAdded, index = 0 }) {
   const { add } = useCart();
   const navigate = useNavigate();
 
   return (
-    <article className="card">
+    <article className="card reveal" style={{ '--i': Math.min(index, 7) }}>
       <Link to={`/product/${product.slug}`} className="card-media" tabIndex={-1} aria-hidden="true">
         <img src={product.images[0]?.src} alt="" width="1000" height="1000" loading="lazy" decoding="async" />
         {product.model === 'enquiry' && <span className="badge badge--enquiry">Enquire</span>}

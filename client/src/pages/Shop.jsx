@@ -7,6 +7,7 @@ import Toast from '../components/Toast.jsx';
 import { CATEGORIES } from '../lib/nav.js';
 import { categoryLabel } from '../lib/format.js';
 import { IconClose } from '../components/Icons.jsx';
+import { useCountUp } from '../lib/motion.js';
 
 const SORTS = [
   { key: 'featured', label: 'Featured' },
@@ -120,6 +121,7 @@ export default function Shop({ searchMode = false }) {
 
   const title = searchMode ? 'Search' : category ? categoryLabel(category) : 'All products';
   const total = data?.total ?? 0;
+  const countedTotal = useCountUp(total, 420);
 
   return (
     <>
@@ -184,7 +186,7 @@ export default function Shop({ searchMode = false }) {
         <div className="listing-main">
           <div className="listing-toolbar">
             <p className="result-count" aria-live="polite">
-              {loading ? 'Loading products…' : `${total} product${total === 1 ? '' : 's'}`}
+              {loading ? 'Loading products…' : `${countedTotal} product${total === 1 ? '' : 's'}`}
             </p>
             <div className="toolbar-actions">
               {total > 0 && (
@@ -270,11 +272,27 @@ export default function Shop({ searchMode = false }) {
             </div>
           )}
 
-          {!error && total > 0 && (
+          {!error && loading && (
+            <div className="product-grid" aria-hidden="true">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div className="card card--skeleton" key={i}>
+                  <div className="skeleton skeleton-media" />
+                  <div className="card-body">
+                    <div className="skeleton skeleton-line skeleton-line--short" />
+                    <div className="skeleton skeleton-line" />
+                    <div className="skeleton skeleton-line skeleton-line--mid" />
+                    <div className="skeleton skeleton-btn" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {!error && !loading && total > 0 && (
             <>
-              <div className={`product-grid ${loading ? 'is-loading' : ''}`}>
-                {(data?.items || []).map((p) => (
-                  <ProductCard key={p.slug} product={p} onAdded={(item) => setToast(`${item.name} added to cart`)} />
+              <div className="product-grid">
+                {(data?.items || []).map((p, i) => (
+                  <ProductCard key={p.slug} index={i} product={p} onAdded={(item) => setToast(`${item.name} added to cart`)} />
                 ))}
               </div>
 

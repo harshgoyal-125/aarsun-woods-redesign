@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
 import { inr } from '../lib/format.js';
 
-export default function StickyBuyBar({ product, onAdded }) {
+export default function StickyBuyBar({ product, onAdded, visible = false }) {
   const { add } = useCart();
   const navigate = useNavigate();
   return (
-    <div className="buybar">
+    <div className={visible ? 'buybar is-in' : 'buybar'} aria-hidden={!visible}>
       <div className="buybar-price">
         {product.model === 'buy' ? (
           <>

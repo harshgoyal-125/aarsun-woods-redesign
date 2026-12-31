@@ -8,6 +8,7 @@ import StickyBuyBar from '../components/StickyBuyBar.jsx';
 import Toast from '../components/Toast.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { categoryLabel } from '../lib/format.js';
+import { useOnScreen } from '../lib/motion.js';
 
 export default function Product() {
   const { slug } = useParams();
@@ -16,6 +17,8 @@ export default function Product() {
   const [qty, setQty] = useState(1);
   const [toast, setToast] = useState('');
   const { add } = useCart();
+  const [priceEl, setPriceEl] = useState(null);
+  const priceOnScreen = useOnScreen(priceEl);
 
   useEffect(() => {
     let cancelled = false;
@@ -45,8 +48,14 @@ export default function Product() {
 
   if (!data) {
     return (
-      <div className="page-loading" aria-live="polite">
-        Loading product…
+      <div className="product product--skeleton" aria-live="polite" aria-busy="true">
+        <div className="skeleton skeleton-gallery" />
+        <div className="product-info">
+          <div className="skeleton skeleton-line skeleton-line--short" />
+          <div className="skeleton skeleton-line skeleton-line--title" />
+          <div className="skeleton skeleton-line skeleton-line--mid" />
+          <div className="skeleton skeleton-btn" />
+        </div>
       </div>
     );
   }
@@ -77,7 +86,9 @@ export default function Product() {
             {categoryLabel(product.category)} <span className="dot">·</span> {product.code}
           </p>
           <h1>{product.name}</h1>
-          <Price product={product} size="lg" showTax />
+          <div ref={setPriceEl}>
+            <Price product={product} size="lg" showTax />
+          </div>
 
           <p className="stock-line">
             <span className={`stock ${isBuy ? 'stock--in' : 'stock--order'}`}>{product.availability}</span>
@@ -201,14 +212,14 @@ export default function Product() {
             </Link>
           </div>
           <div className="product-grid">
-            {related.map((p) => (
-              <ProductCard key={p.slug} product={p} onAdded={(item) => setToast(`${item.name} added to cart`)} />
+            {related.map((p, i) => (
+              <ProductCard key={p.slug} index={i} product={p} onAdded={(item) => setToast(`${item.name} added to cart`)} />
             ))}
           </div>
         </section>
       )}
 
-      <StickyBuyBar product={product} onAdded={(item) => setToast(`${item.name} added to cart`)} />
+      <StickyBuyBar product={product} visible={!priceOnScreen} onAdded={(item) => setToast(`${item.name} added to cart`)} />
       <Toast message={toast} onDone={() => setToast('')} />
     </>
   );

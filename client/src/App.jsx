@@ -30,6 +30,7 @@ export default function App() {
       <ScrollToTop />
       <Header />
       <main id="main" className={isProduct ? 'main main--product' : 'main'}>
+        <div className="route" key={pathname}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/shop" element={<Shop />} />
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </div>
       </main>
       <Footer />
       {!isProduct && <MobileTabBar />}
